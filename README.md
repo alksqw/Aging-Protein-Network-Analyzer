@@ -1,83 +1,19 @@
-# Анализ белковых взаимодействий в контексте старения
+# Aging Protein Network Analyzer
 
-## Описание проекта
+![Workflow: Map identifiers, then Retrieve edges, then Explore the graph](docs/workflow.svg)
 
-Проект предназначен для анализа и визуализации взаимодействий между белками, связанными с процессами старения человека. Система использует данные из базы данных STRING для построения сетей взаимодействий и комплексного анализа белковых пар.
+An exploratory Python workflow for building and visualizing STRING protein-association networks around a panel of human aging-related genes.
 
-## Структура проекта
+## Workflow
 
-### 1. UniProt transformer.py
-**Назначение**: Конвертация идентификаторов UniProt в ENSP-идентификаторы STRING базы данных
+1. [UniProt transformer.py](UniProt%20transformer.py) maps a list of UniProt accessions to STRING identifiers and writes `uniprot_to_ensp.csv`.
+2. [Request  to the CVS.py](Request%20%20to%20the%20CVS.py) queries the human STRING network for the selected proteins at a confidence threshold of 900 on STRING's 0–1000 API scale.
+3. [Analytical_Engine.py](Analytical_Engine.py) summarizes scores and missing values, computes Spearman correlations, and visualizes the network and evidence scores.
 
-**Функциональность:**
-- Принимает список UniProt ID
-- Выполняет запрос к STRING API для преобразования идентификаторов
-- Сохраняет результаты в CSV-файл `uniprot_to_ensp.csv`
+## Run locally
 
-### 2. Request_o_the_CVS.py
-**Назначение**: Получение данных о белковых взаимодействиях из STRING базы данных
+Install `pandas`, `requests`, `matplotlib`, `seaborn`, `networkx`, `plotly`, and `ipython` in a Python environment. The two retrieval scripts contain example identifier lists. Point `Analytical_Engine.py` at the downloaded interaction CSV instead of its placeholder path before running it.
 
-**Функциональность:**
-- Запрашивает информацию о взаимодействиях для списка ENSP-идентификаторов
-- Фильтрует взаимодействия с высоким уровнем достоверности (score ≥ 900)
-- Сохраняет результаты в файл `protein_interactions.csv`
+## Scope
 
-### 3. Analytical_Engine.py
-**Назначение**: Комплексный анализ и визуализация данных о белковых взаимодействиях
-
-**Аналитические возможности:**
-
-#### Статистический анализ
-- Дескриптивная статистика датасета
-- Анализ пропущенных значений
-- Корреляционный анализ (метод Спирмена)
-
-#### Визуализация
-- **Гистограммы распределения** оценок взаимодействий (score, escore, dscore, tscore, ascore)
-- **Тепловая карта корреляций** между различными типами оценок
-- **Топ-20 генов** по количеству взаимодействий
-- **Сетевые графики** взаимодействий высокой достоверности:
-  - 2D сеть (spring layout)
-  - 3D интерактивная сеть
-- **Scatter plots** для анализа соотношения экспериментальных и баз данных оценок
-
-#### Фильтрация данных
-- Выделение высоконадежных взаимодействий:
-  - score ≥ 0.9
-  - escore ≥ 0.8  
-  - dscore ≥ 0.7
-- Анализ взаимодействий с известными генами старения
-
-## Требования
-
-Для работы проекта необходимы следующие библиотеки Python:
-
-```bash
-pip install pandas matplotlib seaborn networkx plotly requests
-```
-
-## Гены старения
-
-Проект включает анализ взаимодействий с ключевыми генами, ассоциированными со старением:
-- TP53, SIRT1, SIRT6, FOXO3, MTOR
-- AKT1, IGF1R, TERT, CDKN2A, KLOTHO
-
-## Выходные данные
-
-Проект генерирует:
-1. Таблицы соответствия идентификаторов
-2. Статистические отчеты
-3. Множество визуализаций:
-   - Статические графики (PNG)
-   - Интерактивные 3D визуализации
-   - Тепловые карты корреляций
-   - Сетевые диаграммы
-
-## Особенности
-
-- **Многомерный анализ**: использование различных типов оценок достоверности
-- **Интерактивность**: 3D визуализации сетей взаимодействий
-- **Гибкая фильтрация**: настраиваемые пороги достоверности
-- **Биологическая релевантность**: фокус на генах, связанных со старением
-
-Проект предоставляет комплексный инструмент для анализа белковых взаимодействий с акцентом на процессы старения, что может быть полезно для исследований в области геронтологии и молекулярной биологии.
+This is an exploratory prototype. STRING edges represent functional associations and do not necessarily imply direct physical binding or a causal role in aging. Results depend on the input panel and confidence filters.
