@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+results/
+protein_interactions.csv
+uniprot_to_ensp.csv
