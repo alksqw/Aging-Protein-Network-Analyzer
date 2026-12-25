@@ -6,25 +6,24 @@ import pandas as pd
 from io import StringIO
 
 
+STRING_BASE = "https://version-12-5.string-db.org"
+
+
 def fetch_string_interactions(ensp_ids, output_path='protein_interactions.csv'):
     ensp_ids = list(dict.fromkeys(x.strip() for x in ensp_ids if re.fullmatch(r'ENSP\d+', x.strip())))
     if not ensp_ids:
         raise ValueError('Provide at least one valid ENSP identifier.')
+    requested_ids = {f"9606.{ensp}" for ensp in ensp_ids}
     params = {
+        "identifiers": "\r".join(f"9606.{ensp}" for ensp in ensp_ids),
         "species": 9606,
         "required_score": 900,
-        "network_type": "full",
-        "caller_identity": "my_app",
-        "add_nodes": 1
+        "network_type": "functional",
+        "caller_identity": "Aging-Protein-Network-Analyzer"
     }
 
     try:
-        # Формируем запрос
-        identifiers = "%0d".join(ensp_ids)
-        url = f"https://string-db.org/api/tsv/network?identifiers={identifiers}"
-
-        # Выполняем запрос
-        response = requests.get(url, params=params, timeout=20)
+        response = requests.post(f"{STRING_BASE}/api/tsv/network", data=params, timeout=30)
         response.raise_for_status()
 
         # Парсим ответ
@@ -32,7 +31,6 @@ def fetch_string_interactions(ensp_ids, output_path='protein_interactions.csv'):
         interactions = pd.read_csv(data, sep="\t")
 
         # Фильтруем только исходные белки
-        requested_ids = {f"9606.{ensp}" for ensp in ensp_ids}
         filtered = interactions[
             interactions['stringId_A'].isin(requested_ids) &
             interactions['stringId_B'].isin(requested_ids)
